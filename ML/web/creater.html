@@ -1,97 +1,145 @@
 <!DOCTYPE html>
-<html>
-    <Head>
-        <meta name=""viewport" content="width=device-width, 
-           maximum-scale=0.9,user-scalable=0">
-             <meta charset="utf-8">
-        <title>Data Creator</title>
-        <link rel="stylesheet" href="styles.css"/>
-    </Head>
-    <body>
-        <div id="content">
-            <H1>Data Creator</H1>
-            <div>
-                <input id="student" type="text"
-                    placeholder="Type Your Name"/>
-                <span id="instructions"></span>   
-                <button id="advanceBtn" onclick="start();">
-                  START
-                </button>
-            </div>
-            <br>
-            <div id="sketchPadContainer" 
-                style="visibility:hidden;">
-            </div>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Second Brain</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="app__header">
+        <div>
+          <p class="app__eyebrow">Personal Knowledge System</p>
+          <h1>Second Brain</h1>
+          <p class="app__subtitle">
+            Capture ideas, connect notes, and stay focused with a calm, searchable
+            home for everything you learn.
+          </p>
         </div>
-        <script src="js/draw.js"></script>
-        <script src="js/sketchPad.js"></script> 
+        <div class="app__actions">
+          <button class="ghost" id="reviewBtn">Start daily review</button>
+          <button id="exportBtn">Export brain</button>
+        </div>
+      </header>
 
-        <script>
-            let index=0;
-            const labels=["car","fish","house","tree",
-               "bicycle","guitar","pencil","clock"];
-            
-            const data={
-                student:null,
-                session:new Date().getTime(),
-                drawings:{}
-            };
-            
-            const sketchPad = 
-                new SketchPad(sketchPadContainer);
+      <section class="status">
+        <div class="status__card">
+          <p class="status__label">Notes captured</p>
+          <p class="status__value" id="noteCount">0</p>
+        </div>
+        <div class="status__card">
+          <p class="status__label">Focus tasks</p>
+          <p class="status__value" id="taskCount">0</p>
+        </div>
+        <div class="status__card">
+          <p class="status__label">Tagged topics</p>
+          <p class="status__value" id="tagCount">0</p>
+        </div>
+      </section>
 
-            function start(){
-                if(student.value==""){
-                    alert("Please enter your name first!")
-                    return;
-                }
-                data.student=student.value;
-                student.style.display="none";
-                sketchPadContainer.style.visibility="visible";
-                const label=labels[index];
-                instructions.innerHTML="Please Draw a "+label;
-                advanceBtn.innerHTML="NEXT";
-                advanceBtn.onclick=next;
-            }
+      <main class="layout">
+        <section class="panel">
+          <div class="panel__header">
+            <div>
+              <h2>Quick capture</h2>
+              <p>Get ideas out of your head in seconds.</p>
+            </div>
+            <span class="chip">Inbox</span>
+          </div>
+          <form class="capture" id="captureForm">
+            <label>
+              Title
+              <input id="noteTitle" type="text" placeholder="A clear headline" required />
+            </label>
+            <label>
+              Type
+              <select id="noteType">
+                <option value="note">Note</option>
+                <option value="idea">Idea</option>
+                <option value="resource">Resource</option>
+                <option value="project">Project</option>
+              </select>
+            </label>
+            <label>
+              Tags
+              <input id="noteTags" type="text" placeholder="e.g. ux, books, ai" />
+            </label>
+            <label>
+              Details
+              <textarea id="noteBody" rows="4" placeholder="What did you learn or decide?"></textarea>
+            </label>
+            <button type="submit">Save to brain</button>
+          </form>
+          <div class="panel__footer">
+            <p>Tip: Use short, skimmable entries you can link later.</p>
+          </div>
+        </section>
 
-            function next(){
-                if(sketchPad.paths.length==0){
-                    alert("Draw something first!");
-                    return;
-                }
+        <section class="panel panel--wide">
+          <div class="panel__header panel__header--split">
+            <div>
+              <h2>Knowledge library</h2>
+              <p>Search, filter, and connect your notes.</p>
+            </div>
+            <div class="filters">
+              <input id="searchInput" type="search" placeholder="Search your brain" />
+              <select id="filterType">
+                <option value="all">All types</option>
+                <option value="note">Notes</option>
+                <option value="idea">Ideas</option>
+                <option value="resource">Resources</option>
+                <option value="project">Projects</option>
+              </select>
+            </div>
+          </div>
+          <div class="note-grid" id="noteGrid"></div>
+        </section>
 
-                const label=labels[index];
-                data.drawings[label]=sketchPad.paths;
-                sketchPad.reset();
-                index++;
-                if(index<labels.length){
-                    const nextLabel=labels[index];
-                    instructions.innerHTML="Please draw a "+nextLabel;
-                }else{
-                    sketchPadContainer.style.visibility="hidden";
-                    instructions.innerHTML="Thank you!";
-                    advanceBtn.innerHTML="SAVE";
-                    advanceBtn.onclick=save;
-                }
-            }
+        <section class="panel">
+          <div class="panel__header">
+            <div>
+              <h2>Daily focus</h2>
+              <p>Keep your most important tasks visible.</p>
+            </div>
+            <span class="chip chip--accent">Today</span>
+          </div>
+          <form class="task" id="taskForm">
+            <input id="taskInput" type="text" placeholder="Add a focus task" required />
+            <button type="submit">Add</button>
+          </form>
+          <ul class="task__list" id="taskList"></ul>
+        </section>
 
-            function save(){
-                advanceBtn.style.display="none";
-                instructions.innerHTML="Take your downloaded file and place it alongside the others in the dataset!";
+        <section class="panel">
+          <div class="panel__header">
+            <div>
+              <h2>Knowledge map</h2>
+              <p>Stay oriented with your pillars and projects.</p>
+            </div>
+          </div>
+          <div class="map">
+            <div>
+              <h3>Pillars</h3>
+              <ul>
+                <li>Career growth</li>
+                <li>Creative practice</li>
+                <li>Health &amp; energy</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Active projects</h3>
+              <ul>
+                <li>Designing a personal website</li>
+                <li>Learning systems research</li>
+                <li>Weekend reading list</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
 
-                const element = document.createElement('a');
-                element.setAttribute('href', 
-                  'data:text/plain;charset=utf-8,' + 
-                   encodeURIComponent(JSON.stringify(data))
-                );
-                const filename = data.session+".json";
-                element.setAttribute('download', filename);
-
-                element.style.display = 'none';
-                document.body.appendChild(element);
-                element.click();
-                document.body.removeChild(element); 
-            }
-        </script>
-    </body>
+    <script src="js/secondBrain.js"></script>
+  </body>
 </html>
